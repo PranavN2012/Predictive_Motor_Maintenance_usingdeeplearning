@@ -1,0 +1,322 @@
+{
+    "version": 1,
+    "author": "Predictive Maintenance - Full Simulation",
+    "editor": "wokwi",
+    "serialMonitor": {
+        "display": "always"
+    },
+    "parts": [
+        {
+            "type": "wokwi-esp32-devkit-v1",
+            "id": "esp",
+            "top": 0,
+            "left": 200,
+            "attrs": {}
+        },
+        {
+            "type": "wokwi-mpu6050",
+            "id": "mpu6050",
+            "top": -100,
+            "left": -80,
+            "attrs": {}
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "pot_voltage",
+            "top": 60,
+            "left": -80,
+            "attrs": {
+                "value": "75"
+            }
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "pot_current",
+            "top": 160,
+            "left": -80,
+            "attrs": {
+                "value": "50"
+            }
+        },
+        {
+            "type": "wokwi-stepper-motor",
+            "id": "motor1",
+            "top": 20,
+            "left": 480,
+            "attrs": {
+                "display": "steps"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_status",
+            "top": 280,
+            "left": 0,
+            "attrs": {
+                "color": "green"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_warning",
+            "top": 280,
+            "left": 40,
+            "attrs": {
+                "color": "yellow"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_critical",
+            "top": 280,
+            "left": 80,
+            "attrs": {
+                "color": "red"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r1",
+            "top": 340,
+            "left": 0,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r2",
+            "top": 340,
+            "left": 40,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r3",
+            "top": 340,
+            "left": 80,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-slide-switch",
+            "id": "sw_mode",
+            "top": -50,
+            "left": 480,
+            "attrs": {}
+        }
+    ],
+    "connections": [
+        [
+            "mpu6050:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "mpu6050:GND",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "mpu6050:SDA",
+            "esp:D21",
+            "green",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "mpu6050:SCL",
+            "esp:D22",
+            "blue",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_voltage:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_voltage:GND",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_voltage:SIG",
+            "esp:D35",
+            "orange",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_current:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_current:GND",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot_current:SIG",
+            "esp:D34",
+            "yellow",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "motor1:A-",
+            "esp:GND.2",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "motor1:A+",
+            "esp:D25",
+            "purple",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "motor1:B-",
+            "esp:GND.2",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "motor1:B+",
+            "esp:D26",
+            "cyan",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D32",
+            "r1:1",
+            "green",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r1:2",
+            "led_status:A",
+            "green",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led_status:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D33",
+            "r2:1",
+            "yellow",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r2:2",
+            "led_warning:A",
+            "yellow",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led_warning:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D27",
+            "r3:1",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r3:2",
+            "led_critical:A",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led_critical:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "sw_mode:1",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "sw_mode:2",
+            "esp:D4",
+            "gray",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "sw_mode:3",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ]
+    ]
+}

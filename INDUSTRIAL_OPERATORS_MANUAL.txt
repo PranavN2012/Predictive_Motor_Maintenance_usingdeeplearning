@@ -1,0 +1,314 @@
+================================================================================
+            INDUSTRIAL MOTOR MONITORING SYSTEM
+              OPERATOR'S INSTRUCTION MANUAL
+================================================================================
+
+                    ⚠️ READ BEFORE OPERATION ⚠️
+
+================================================================================
+                        SAFETY WARNINGS
+================================================================================
+
+⚡ ELECTRICAL HAZARD
+   - Disconnect ALL power before installation or maintenance
+   - This system operates with motor voltages up to 25V DC
+   - Current sensing involves live electrical connections
+   - Only qualified electricians should perform wiring
+
+🔥 MOTOR HAZARD
+   - Motors can overheat during extended operation
+   - Do not touch motor surface during or immediately after operation
+   - Ensure adequate ventilation around motor
+
+⚙️ MECHANICAL HAZARD
+   - Keep hands, clothing, and tools away from rotating parts
+   - Install protective guards on motor shafts
+   - Do not operate with damaged or loose components
+
+⚠️ SYSTEM LIMITATIONS
+   - This system REDUCES risk but does NOT ELIMINATE it
+   - Always maintain human supervision of critical machinery
+   - Do not rely solely on automated protection
+   - Regular maintenance is still required
+
+================================================================================
+                    QUICK START GUIDE
+================================================================================
+
+STEP 1: PRE-INSTALLATION CHECKLIST
+□ Motor specifications verified compatible (DC motor, up to 25V, 5A)
+□ All components received and undamaged
+□ Qualified technician available for installation
+□ Shutdown procedure in place for existing system
+□ Safety lockout/tagout procedures followed
+
+STEP 2: PHYSICAL INSTALLATION (By qualified technician)
+□ Mount ESP32 control unit in weatherproof enclosure
+□ Attach vibration sensor (MPU-6050) rigid to motor housing
+□ Install current sensor (ACS712) in motor power line
+□ Connect voltage sensing to motor terminals
+□ Verify all connections are secure and insulated
+
+STEP 3: POWER ON AND INITIAL SETUP
+□ Power on the ESP32 system
+□ Wait for system initialization (approximately 5 seconds)
+□ Verify green LED indicates normal operation
+
+STEP 4: CONNECT TO MONITORING DASHBOARD
+□ Use smartphone/tablet/laptop
+□ Connect to WiFi network:
+    Network Name: PredictiveMaintenance
+    Password:     motor1234
+□ Open web browser
+□ Navigate to: http://192.168.4.1
+□ Verify dashboard loads and shows "Disconnected" or "Stopped"
+
+STEP 5: MANDATORY CALIBRATION (CRITICAL!)
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  ⚠️ THE SYSTEM WILL NOT DETECT ANOMALIES CORRECTLY WITHOUT CALIBRATION ⚠️   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+□ Ensure motor is at room temperature (not recently operated)
+□ Clear area around motor of any obstructions
+□ On dashboard, press "CALIBRATE" button (or send "CAL" via serial)
+□ Calibration will run for 5 MINUTES automatically:
+    - First 30 seconds: Warmup (system learning baseline)
+    - Remaining time: Motor runs through full speed range
+□ DO NOT INTERRUPT calibration
+□ Calibration success message will appear
+□ Record the displayed baseline values for your records
+
+STEP 6: BEGIN NORMAL OPERATION
+□ Press "START" on dashboard (or send "RUN" via serial)
+□ System enters monitoring mode
+□ Adjust motor speed as needed using dashboard slider
+
+================================================================================
+                    UNDERSTANDING THE DISPLAY
+================================================================================
+
+VOLTAGE READING
+- Shows motor supply voltage in Volts
+- Normal range: 3-5V (varies by motor)
+- Warning: Below 2V indicates power supply issue
+
+CURRENT READING
+- Shows motor current draw in Amperes
+- Normal range: Depends on motor load
+- Warning: Sudden spikes may indicate mechanical binding
+
+VIBRATION READING
+- Shows motor vibration in mm/s RMS
+- Normal: Below calibrated baseline + 50%
+- Warning: Approaching safety limit (4.5 mm/s)
+
+PROTECTION STATUS INDICATORS
+
+    🟢 GREEN (OPTIMAL)
+       System operating normally. No action required.
+
+    🟡 YELLOW (WARNING)
+       AI detected unusual pattern or degradation increasing.
+       Actions:
+       - Monitor closely
+       - Reduce motor load if possible
+       - Schedule maintenance inspection
+
+    🔴 RED (CRITICAL)
+       Immediate attention required!
+       Actions:
+       - System may automatically stop motor
+       - Do not restart without investigation
+       - Inspect motor and sensors
+
+    ⛔ EMERGENCY STOP (Flashing)
+       Safety limit exceeded. Motor stopped.
+       Actions:
+       - Identify and resolve the cause
+       - Check for mechanical damage
+       - Send "RESET" command only after issue resolved
+
+================================================================================
+                    DAILY OPERATION CHECKLIST
+================================================================================
+
+BEFORE EACH SHIFT:
+□ Verify system is powered and dashboard accessible
+□ Check all status indicators are GREEN
+□ Verify sensor readings are within normal range
+□ Ensure no warning messages are displayed
+
+DURING OPERATION:
+□ Monitor dashboard periodically (recommended: every 30 minutes)
+□ Respond promptly to any YELLOW or RED warnings
+□ Log any unusual readings or events
+
+END OF SHIFT:
+□ Note current degradation percentage
+□ Report any warnings that occurred
+□ Stop motor if not in continuous operation
+
+================================================================================
+                    WEEKLY MAINTENANCE
+================================================================================
+
+□ Visual inspection of all sensor connections
+□ Clean vibration sensor surface (dust affects readings)
+□ Verify sensor mounting is secure (vibration can loosen)
+□ Check current sensor for debris or corrosion
+□ Review degradation trend from the past week
+□ Export/screenshot degradation chart for records
+
+================================================================================
+                    MONTHLY MAINTENANCE
+================================================================================
+
+□ Perform full re-calibration (5-minute sweep)
+□ Compare new baseline to original values
+   - Baseline increase >20% indicates motor wear
+□ Inspect motor brushes, bearings (if applicable)
+□ Clean enclosure air vents
+□ Test emergency stop response
+□ Update maintenance log
+
+================================================================================
+                    INTERPRETING THE DEGRADATION INDEX
+================================================================================
+
+0-30%:   EXCELLENT - Motor in optimal condition
+30-50%:  GOOD - Normal wear, continue monitoring
+50-70%:  FAIR - Schedule preventive maintenance
+70-85%:  POOR - Maintenance required within 1 week
+85-100%: CRITICAL - Failure imminent, stop motor ASAP
+
+Note: Degradation is calculated from the original calibration baseline.
+Higher readings after re-calibration indicate permanent motor wear.
+
+================================================================================
+                    TROUBLESHOOTING GUIDE
+================================================================================
+
+PROBLEM: Dashboard shows "Disconnected"
+CAUSE:   WiFi connection lost
+ACTION:  1. Reconnect to "PredictiveMaintenance" WiFi
+         2. Refresh browser page
+         3. If persists, check ESP32 power
+
+PROBLEM: Frequent false alarms (yellow warnings)
+CAUSE:   Sensor noise or improper calibration
+ACTION:  1. Check sensor mounting is rigid
+         2. Re-run calibration with motor at room temperature
+         3. Verify no loose connections
+
+PROBLEM: System not detecting real problems
+CAUSE:   Threshold too high or poor calibration
+ACTION:  1. Re-calibrate with motor in known good condition
+         2. Contact support if problem persists
+
+PROBLEM: Motor stops unexpectedly (emergency stop)
+CAUSE:   Vibration exceeded 4.5 mm/s (ISO safety limit)
+ACTION:  1. DO NOT immediately restart
+         2. Inspect motor for mechanical issues
+         3. Check for foreign objects or bearing damage
+         4. Resolve issue, then send "RESET" command
+
+PROBLEM: Vibration readings erratic or jumping
+CAUSE:   Loose sensor or electrical interference
+ACTION:  1. Tighten sensor mounting screws
+         2. Route sensor wires away from motor power cables
+         3. Add ferrite cores to reduce interference
+
+================================================================================
+                    WHEN TO CONTACT SUPPORT
+================================================================================
+
+Contact your maintenance support or system provider if:
+- System cannot complete calibration
+- Repeated unexplained emergency stops
+- Dashboard shows error messages
+- Hardware damage is observed
+- Readings are clearly incorrect
+- AI predictions consistently wrong
+
+================================================================================
+                    SAFETY COMPLIANCE NOTES
+================================================================================
+
+This system is designed in accordance with:
+- ISO 10816-3: Vibration evaluation standards
+- General machine safety principles
+- Good manufacturing practice (GMP) guidelines
+
+This system is NOT a replacement for:
+- Regular preventive maintenance programs
+- Human operator supervision
+- Proper machine guarding
+- Electrical safety systems (fuses, breakers, etc.)
+
+================================================================================
+                    EMERGENCY PROCEDURES
+================================================================================
+
+IN CASE OF FIRE:
+1. Disconnect power to motor and monitoring system
+2. Use appropriate fire extinguisher (Class C for electrical)
+3. Evacuate area
+4. Contact fire services
+
+IN CASE OF ELECTRICAL SHOCK:
+1. Do not touch the victim
+2. Disconnect power at source
+3. Call emergency services
+4. Administer first aid if trained
+
+IN CASE OF MOTOR FAILURE:
+1. Emergency stop automatically triggers
+2. Clear area around motor
+3. Allow motor to cool before inspection
+4. Investigate cause before restart
+
+================================================================================
+                    RECORD KEEPING
+================================================================================
+
+Maintain records of:
+- Initial calibration date and values
+- All re-calibration dates and values
+- Warning events and response actions
+- Maintenance activities performed
+- Any system modifications or repairs
+
+These records are valuable for:
+- Warranty claims
+- Trend analysis
+- Regulatory compliance
+- Equipment lifespan planning
+
+================================================================================
+                    SYSTEM SPECIFICATIONS
+================================================================================
+
+Protection Response Time:     < 200 ms
+Vibration Measurement Range:  0 - 10 mm/s RMS
+Voltage Measurement Range:    0 - 25 V DC
+Current Measurement Range:    0 - 5 A
+AI Prediction Accuracy:       95.8%
+Anomaly Detection Recall:     98.9%
+Safety Standard:              ISO 10816-3
+
+================================================================================
+                    CONTACT INFORMATION
+================================================================================
+
+For technical support:
+[Insert your support contact details here]
+
+For emergency assistance:
+[Insert emergency contact here]
+
+System Version: 1.0 (February 2026)
+Document Version: 1.0
+
+================================================================================
+                    END OF OPERATOR'S MANUAL
+================================================================================

@@ -1,0 +1,13 @@
+
+============================================================
+FINAL PERFORMANCE METRICS (Training Dataset)
+============================================================
+Dataset Size: 35000 samples
+Actual Faults: 24 (0.07%)
+
+OLD LOGIC  | Acc: 0.07% | Prec: 0.07% | Rec: 100.00% | F1: 0.14%
+NEW LOGIC  | Acc: 97.67% | Prec: 0.00% | Rec: 0.00% | F1: 0.00%
+
+IMPROVEMENT:
+Precision increased from 0.07% to 0.00%
+============================================================

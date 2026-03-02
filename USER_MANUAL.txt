@@ -1,0 +1,149 @@
+# Context-Aware Predictive Maintenance System
+# USER INSTRUCTION MANUAL
+================================================================================
+
+## OVERVIEW
+This system monitors motor health using AI-based anomaly detection with a 
+3-layer protection architecture. It MUST be calibrated for each specific 
+motor before use.
+
+================================================================================
+## HARDWARE REQUIREMENTS
+================================================================================
+
+1. ESP32 Development Board (ESP32-WROOM-32)
+2. MPU-6050 Accelerometer/Gyroscope Module
+3. ACS712 Current Sensor (5A version recommended)
+4. Voltage Divider Circuit (for motor voltage sensing)
+5. L298N Motor Driver (or equivalent)
+6. DC Motor (the motor you want to monitor)
+7. Power Supply (appropriate for your motor)
+
+## WIRING CONNECTIONS
+
+| Component          | ESP32 Pin |
+|--------------------|-----------|
+| MPU-6050 SDA       | GPIO 21   |
+| MPU-6050 SCL       | GPIO 22   |
+| ACS712 OUT         | GPIO 34   |
+| Voltage Divider    | GPIO 35   |
+| L298N ENA (PWM)    | GPIO 25   |
+| L298N IN1          | GPIO 26   |
+| L298N IN2          | GPIO 27   |
+
+================================================================================
+## STEP-BY-STEP SETUP INSTRUCTIONS
+================================================================================
+
+### STEP 1: Upload Firmware
+1. Install PlatformIO (VS Code extension or CLI)
+2. Open the `firmware` folder in VS Code
+3. Connect ESP32 via USB
+4. Run: `pio run --target upload`
+5. Upload dashboard: `pio run --target uploadfs`
+
+### STEP 2: Connect to Dashboard
+1. ESP32 creates WiFi network:
+   - SSID: "PredictiveMaintenance"
+   - Password: "motor1234"
+2. Connect your phone/laptop to this network
+3. Open browser: http://192.168.4.1
+
+### STEP 3: Mount Sensors
+1. Attach MPU-6050 firmly to motor body
+   - Use vibration-dampening mount or direct bolting
+   - Orientation: Z-axis perpendicular to motor surface
+2. Connect ACS712 in series with motor power line
+3. Connect voltage divider across motor terminals
+
+### STEP 4: CRITICAL - Run Calibration
+⚠️ THE SYSTEM WILL NOT WORK PROPERLY WITHOUT CALIBRATION ⚠️
+
+1. Open Serial Monitor (115200 baud) or use Dashboard
+2. Send command: CAL
+3. Wait for 5-minute calibration sweep:
+   - First 30 seconds: Warmup (data discarded)
+   - Remaining time: Motor ramps 0% → 100% → stop
+4. Calibration complete message will appear
+5. Note the displayed values:
+   - Vibration Mean (baseline)
+   - Vibration StdDev
+   - Outlier threshold
+
+### STEP 5: Start Monitoring
+1. Send command: RUN
+2. Dashboard will show:
+   - Real-time sensor values
+   - 3-layer protection status
+   - Degradation trend chart
+3. Motor can be controlled via speed slider
+
+================================================================================
+## SERIAL COMMANDS
+================================================================================
+
+| Command | Description                           |
+|---------|---------------------------------------|
+| CAL     | Start 5-minute calibration sweep      |
+| RUN     | Begin monitoring mode                 |
+| STOP    | Stop motor                            |
+| RESET   | Reset emergency stop                  |
+| STATUS  | Display current system status         |
+
+================================================================================
+## UNDERSTANDING THE 3-LAYER PROTECTION
+================================================================================
+
+LAYER 1: AI Anomaly Detection
+- Denoising Autoencoder detects abnormal patterns
+- Threshold: 0.0033 MSE (calibrated from training)
+- Status: GREEN = Normal, YELLOW = Anomaly detected
+
+LAYER 1.5: Degradation Index
+- Tracks vibration increase over baseline
+- Warning at 50%, Critical at 80%
+- Indicates motor wear over time
+
+LAYER 2: Hard Safety Cutoff
+- ISO 10816-3 vibration limit (4.5 mm/s)
+- Triggers immediate emergency stop
+- Must send RESET to clear
+
+================================================================================
+## TROUBLESHOOTING
+================================================================================
+
+Problem: Dashboard shows "Disconnected"
+Solution: Check WiFi connection, refresh page
+
+Problem: "Calibration required" error
+Solution: Run CAL command before RUN
+
+Problem: High false positive rate
+Solution: Re-run calibration with motor properly warmed up
+
+Problem: Emergency stop triggered unexpectedly
+Solution: Check sensor mounting, verify motor condition
+
+================================================================================
+## MAINTENANCE
+================================================================================
+
+- Re-calibrate after any motor maintenance
+- Re-calibrate if motor is moved or remounted
+- Check sensor connections monthly
+- Monitor degradation trend for predictive maintenance
+
+================================================================================
+## SPECIFICATIONS
+================================================================================
+
+Sampling Rate:      20 Hz (sensors), 10 Hz (AI inference)
+Dashboard Update:   5 Hz
+Calibration Time:   5 minutes
+Warmup Period:      30 seconds (automatically discarded)
+Model Size:         ~3 KB (TFLite)
+Model Accuracy:     95.8%
+Detection Recall:   98.9%
+
+================================================================================

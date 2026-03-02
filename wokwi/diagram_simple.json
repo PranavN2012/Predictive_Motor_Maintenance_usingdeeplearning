@@ -1,0 +1,211 @@
+{
+    "version": 1,
+    "author": "Simple Demo",
+    "editor": "wokwi",
+    "serialMonitor": {
+        "display": "always"
+    },
+    "parts": [
+        {
+            "type": "wokwi-esp32-devkit-v1",
+            "id": "esp",
+            "top": 0,
+            "left": 100,
+            "attrs": {}
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "pot1",
+            "top": -50,
+            "left": -100,
+            "attrs": {
+                "value": "75"
+            }
+        },
+        {
+            "type": "wokwi-potentiometer",
+            "id": "pot2",
+            "top": 80,
+            "left": -100,
+            "attrs": {
+                "value": "30"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led1",
+            "top": 200,
+            "left": -80,
+            "attrs": {
+                "color": "green"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led2",
+            "top": 200,
+            "left": -40,
+            "attrs": {
+                "color": "yellow"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led3",
+            "top": 200,
+            "left": 0,
+            "attrs": {
+                "color": "red"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r1",
+            "top": 250,
+            "left": -80,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r2",
+            "top": 250,
+            "left": -40,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r3",
+            "top": 250,
+            "left": 0,
+            "attrs": {
+                "value": "220"
+            }
+        }
+    ],
+    "connections": [
+        [
+            "pot1:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot1:GND",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot1:SIG",
+            "esp:D35",
+            "orange",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot2:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot2:GND",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "pot2:SIG",
+            "esp:D34",
+            "yellow",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D32",
+            "r1:1",
+            "green",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r1:2",
+            "led1:A",
+            "green",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led1:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D33",
+            "r2:1",
+            "orange",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r2:2",
+            "led2:A",
+            "orange",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led2:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "esp:D27",
+            "r3:1",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "r3:2",
+            "led3:A",
+            "red",
+            [
+                "v0"
+            ]
+        ],
+        [
+            "led3:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v0"
+            ]
+        ]
+    ]
+}

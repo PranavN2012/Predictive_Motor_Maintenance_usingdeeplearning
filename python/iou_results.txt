@@ -1,0 +1,8 @@
+
+============================================================
+IMPROVEMENT REPORT
+============================================================
+Old Logic Alert Rate: 100.00% (Raw Counts)
+New Logic Alert Rate: 0.91% (IoU Events)
+Reduction in Alerts:  99.09% (absolute)
+Relative Reduction:   99.1%

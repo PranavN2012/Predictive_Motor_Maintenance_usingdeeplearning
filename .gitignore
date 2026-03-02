@@ -1,0 +1,44 @@
+# =============================================================================
+# Python & Machine Learning
+# =============================================================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env/
+.venv/
+env.bak/
+venv.bak/
+
+# Datasets and Large Files (Do not upload to GitHub!)
+*.npy
+*.csv
+independent_results.txt
+output/
+models/
+
+# =============================================================================
+# PlatformIO & ESP32 Firmware
+# =============================================================================
+firmware/.pio/
+firmware/.vscode/
+firmware/libdeps/
+firmware/*.bin
+firmware/*.elf
+
+# =============================================================================
+# OS generated files
+# =============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Any random text files generated during testing
+*.log

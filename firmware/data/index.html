@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Maintenance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="chart.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">⚙️</div>
+                <div class="logo-text">
+                    <h1>Predictive Maintenance</h1>
+                    <span class="subtitle">3-Layer Protection System</span>
+                </div>
+            </div>
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot disconnected"></span>
+                <span>Disconnected</span>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="main-grid">
+            <!-- Sensor Gauges -->
+            <section class="card gauges-card">
+                <h2 class="card-title">Real-Time Sensors</h2>
+                <div class="gauges-grid">
+                    <!-- Voltage Gauge -->
+                    <div class="gauge-container">
+                        <div class="gauge" id="voltageGauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="gauge-bg" cx="60" cy="60" r="54" />
+                                <circle class="gauge-fill voltage" cx="60" cy="60" r="54" stroke-dasharray="339.292"
+                                    stroke-dashoffset="339.292" />
+                            </svg>
+                            <div class="gauge-value">
+                                <span id="voltageValue">0.00</span>
+                                <span class="gauge-unit">V</span>
+                            </div>
+                        </div>
+                        <span class="gauge-label">Voltage</span>
+                    </div>
+
+                    <!-- Current Gauge -->
+                    <div class="gauge-container">
+                        <div class="gauge" id="currentGauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="gauge-bg" cx="60" cy="60" r="54" />
+                                <circle class="gauge-fill current" cx="60" cy="60" r="54" stroke-dasharray="339.292"
+                                    stroke-dashoffset="339.292" />
+                            </svg>
+                            <div class="gauge-value">
+                                <span id="currentValue">0.00</span>
+                                <span class="gauge-unit">A</span>
+                            </div>
+                        </div>
+                        <span class="gauge-label">Current</span>
+                    </div>
+
+                    <!-- Vibration Gauge -->
+                    <div class="gauge-container">
+                        <div class="gauge" id="vibrationGauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="gauge-bg" cx="60" cy="60" r="54" />
+                                <circle class="gauge-fill vibration" cx="60" cy="60" r="54" stroke-dasharray="339.292"
+                                    stroke-dashoffset="339.292" />
+                            </svg>
+                            <div class="gauge-value">
+                                <span id="vibrationValue">0.00</span>
+                                <span class="gauge-unit">mm/s</span>
+                            </div>
+                        </div>
+                        <span class="gauge-label">Vibration</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Protection Status -->
+            <section class="card protection-card">
+                <h2 class="card-title">3-Layer Protection</h2>
+                <div class="protection-layers">
+                    <!-- Layer 1: AI -->
+                    <div class="layer layer-1" id="layer1">
+                        <div class="layer-header">
+                            <span class="layer-icon">🧠</span>
+                            <span class="layer-name">Layer 1: AI Brain</span>
+                            <span class="layer-status" id="layer1Status">—</span>
+                        </div>
+                        <div class="layer-details">
+                            <div class="layer-metric">
+                                <span>Confidence:</span>
+                                <span id="aiConfidence">0%</span>
+                            </div>
+                            <div class="layer-metric">
+                                <span>Reconstruction Error:</span>
+                                <span id="reconError">0.000</span>
+                            </div>
+                            <div class="layer-bar">
+                                <div class="layer-bar-fill" id="aiConfidenceBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 1.5: Degradation -->
+                    <div class="layer layer-15" id="layer15">
+                        <div class="layer-header">
+                            <span class="layer-icon">📊</span>
+                            <span class="layer-name">Layer 1.5: Degradation</span>
+                            <span class="layer-status" id="layer15Status">—</span>
+                        </div>
+                        <div class="layer-details">
+                            <div class="layer-metric">
+                                <span>Degradation Index:</span>
+                                <span id="degradationValue">0%</span>
+                            </div>
+                            <div class="degradation-bar">
+                                <div class="degradation-zones">
+                                    <span class="zone zone-green">Optimal</span>
+                                    <span class="zone zone-yellow">Warning</span>
+                                    <span class="zone zone-red">Critical</span>
+                                </div>
+                                <div class="degradation-indicator" id="degradationIndicator"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer 2: Safety -->
+                    <div class="layer layer-2" id="layer2">
+                        <div class="layer-header">
+                            <span class="layer-icon">🛡️</span>
+                            <span class="layer-name">Layer 2: Hard Safety</span>
+                            <span class="layer-status" id="layer2Status">—</span>
+                        </div>
+                        <div class="layer-details">
+                            <div class="layer-metric">
+                                <span>Vibration vs ISO Limit:</span>
+                                <span><span id="vibrationVsLimit">0.00</span> / 4.5 mm/s</span>
+                            </div>
+                            <div class="layer-bar">
+                                <div class="layer-bar-fill safety" id="safetyBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Degradation Trend Chart -->
+            <section class="card chart-card">
+                <h2 class="card-title">Degradation Trend</h2>
+                <div class="chart-container">
+                    <canvas id="degradationChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Motor Control -->
+            <section class="card motor-card">
+                <h2 class="card-title">Motor Control</h2>
+                <div class="motor-control">
+                    <div class="speed-display">
+                        <span class="speed-value" id="motorSpeedDisplay">0</span>
+                        <span class="speed-unit">%</span>
+                    </div>
+                    <div class="speed-slider-container">
+                        <input type="range" id="speedSlider" class="speed-slider" min="0" max="100" value="0" step="1">
+                        <div class="slider-labels">
+                            <span>0%</span>
+                            <span>50%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <div class="motor-buttons">
+                        <button class="btn btn-start" id="btnStart">▶ Start</button>
+                        <button class="btn btn-stop" id="btnStop">⏹ Stop</button>
+                        <button class="btn btn-emergency" id="btnEmergency">⚠ E-STOP</button>
+                    </div>
+                    <div class="motor-status">
+                        <span class="motor-state" id="motorState">STOPPED</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Event Log -->
+            <section class="card log-card">
+                <h2 class="card-title">
+                    Anomaly Event Log
+                    <button class="btn-clear" id="btnClearLog">Clear</button>
+                </h2>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry info">
+                        <span class="log-time">--:--:--</span>
+                        <span class="log-message">System initialized. Waiting for connection...</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>Context-Aware Predictive Maintenance System v1.0</span>
+            <span id="systemTime">--:--:--</span>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

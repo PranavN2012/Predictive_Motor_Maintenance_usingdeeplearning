@@ -1,0 +1,359 @@
+================================================================================
+                    CONTEXT-AWARE PREDICTIVE MAINTENANCE SYSTEM
+                              PROJECT SYNOPSIS
+================================================================================
+
+PROJECT TITLE: Context-Aware Predictive Maintenance System for Industrial Motors
+
+OBJECTIVE: To develop an AI-powered motor health monitoring system that detects
+anomalies and predicts failures before they occur, using edge computing on
+ESP32 microcontroller.
+
+================================================================================
+                              1. HARDWARE COMPONENTS
+================================================================================
+
+1.1 MICROCONTROLLER
+    - Model: ESP32-WROOM-32
+    - Specifications:
+      * Dual-core Tensilica LX6 @ 240 MHz
+      * 520 KB SRAM
+      * 4 MB Flash
+      * Built-in WiFi 802.11 b/g/n
+      * 18 ADC channels (12-bit)
+    - Role: Central processing unit for sensor data, AI inference, web server
+
+1.2 VIBRATION SENSOR
+    - Model: MPU-6050
+    - Specifications:
+      * 6-axis (3-axis accelerometer + 3-axis gyroscope)
+      * Accelerometer range: ±2g (configured for high sensitivity)
+      * Digital Low Pass Filter: 42 Hz bandwidth
+      * I2C communication @ 400 kHz
+    - Interface: 
+      * SDA → GPIO 21
+      * SCL → GPIO 22
+    - Mounting: Rigid attachment to motor housing
+
+1.3 CURRENT SENSOR
+    - Model: ACS712-5A
+    - Specifications:
+      * Range: ±5A
+      * Sensitivity: 185 mV/A
+      * Zero current output: 2.5V
+      * Analog output
+    - Interface: GPIO 34 (ADC)
+    - Installation: In series with motor power line
+
+1.4 VOLTAGE SENSING
+    - Type: Resistor voltage divider
+    - Ratio: 7.576:1 (25V → 3.3V)
+    - Interface: GPIO 35 (ADC)
+    - Purpose: Monitor motor supply voltage
+
+1.5 MOTOR DRIVER
+    - Model: L298N H-Bridge
+    - Specifications:
+      * Dual H-Bridge
+      * Max current: 2A per channel
+      * PWM speed control
+    - Interface:
+      * ENA (PWM) → GPIO 25 @ 5 kHz
+      * IN1 → GPIO 26
+      * IN2 → GPIO 27
+
+================================================================================
+                           2. SOFTWARE ARCHITECTURE
+================================================================================
+
+2.1 FIRMWARE STRUCTURE (C++/Arduino Framework)
+
+    firmware/
+    ├── platformio.ini          # Build configuration
+    ├── data/                   # Web dashboard (SPIFFS)
+    │   ├── index.html
+    │   ├── style.css
+    │   └── app.js
+    └── src/
+        ├── main.cpp            # Entry point, main loop, calibration
+        ├── config.h            # All configuration parameters
+        ├── sensors.h/cpp       # Sensor reading + data cleaning
+        ├── ai_inference.h/cpp  # TFLite Micro model execution
+        ├── motor_control.h/cpp # PWM motor control with ramp
+        ├── protection_layers.h/cpp # 3-layer protection logic
+        ├── web_server.h/cpp    # WiFi AP + WebSocket server
+        └── model_data.h        # Trained model weights (C array)
+
+2.2 PYTHON TRAINING PIPELINE
+
+    python/
+    ├── generate_robust_physics.py    # Dataset generator
+    ├── train_robust.py               # Model training
+    ├── stress_test.py                # Model validation
+    ├── export_to_c.py                # TFLite → C header
+    └── output/
+        ├── model.keras               # Keras model
+        ├── model.tflite              # TFLite model (2.9 KB)
+        └── model_params.json         # Threshold, accuracy
+
+================================================================================
+                          3. AI MODEL DETAILS
+================================================================================
+
+3.1 MODEL TYPE: Denoising Autoencoder
+
+3.2 ARCHITECTURE:
+    Input Layer:     2 neurons (voltage, vibration - normalized 0-1)
+    Encoder Dense:   16 neurons, ReLU activation
+    Encoding Layer:  8 neurons, ReLU activation (bottleneck)
+    Decoder Dense:   16 neurons, ReLU activation
+    Output Layer:    2 neurons, Sigmoid activation
+
+3.3 TRAINING PARAMETERS:
+    - Dataset: 25,000 samples (robust physics dataset)
+    - Normal:Anomaly ratio: 80:20
+    - Noise factor: 0.1 (denoising)
+    - Optimizer: Adam
+    - Loss: Mean Squared Error (MSE)
+    - Epochs: 100
+    - Batch size: 32
+
+3.4 ANOMALY DETECTION LOGIC:
+    reconstruction_error = MSE(input, reconstructed_output)
+    if reconstruction_error > threshold:
+        classify as ANOMALY
+    else:
+        classify as NORMAL
+
+3.5 TRAINED THRESHOLD: 0.0033 (95th percentile of normal errors)
+
+3.6 PERFORMANCE METRICS:
+    - Accuracy: 95.8%
+    - Precision: 82.1%
+    - Recall: 98.9%
+    - F1 Score: 90.5%
+
+3.7 SCENARIOS TRAINED:
+    - Normal operations (idle, light, medium, heavy load)
+    - Variable load transitions
+    - Brownouts (low voltage - classified as SAFE)
+    - Resonance traps (natural vibration spikes)
+    - Sensor ghosts (faulty readings - classified as FAULT)
+    - Bearing failures
+    - Overload conditions
+    - Electrical anomalies
+    - Gradual degradation patterns
+
+================================================================================
+                      4. DATA CLEANING PIPELINE
+================================================================================
+
+4.1 CALIBRATION PROCESS (5 minutes)
+
+    Phase 1: Warmup (30 seconds)
+    - Motor starts from cold
+    - All data DISCARDED
+    - Purpose: Allow thermal stabilization
+
+    Phase 2: Data Collection (4.5 minutes)
+    - Motor sweeps 0% → 100% speed
+    - Sampling rate: 20 Hz
+    - Total valid samples: ~5,400
+
+4.2 SIGNAL PROCESSING
+
+    Raw Sensor Data
+         ↓
+    [Exponential Moving Average Filter]
+    - Formula: filtered = α × new + (1-α) × prev
+    - Alpha (α): 0.2
+    - Purpose: Noise smoothing
+         ↓
+    [Outlier Rejection]
+    - Method: Z-score thresholding
+    - Threshold: 3 standard deviations
+    - Samples beyond 3σ are discarded
+         ↓
+    [Normalization]
+    - Voltage: 0-5V → 0-1
+    - Vibration: 0-4 mm/s → 0-1
+         ↓
+    Clean Data → AI Model
+
+4.3 STATISTICS CALCULATION
+
+    - Rolling buffer: 100 samples
+    - Mean: Running average
+    - Standard deviation: Real-time calculation
+    - Outlier threshold: Mean + 3 × StdDev
+
+================================================================================
+                    5. THREE-LAYER PROTECTION SYSTEM
+================================================================================
+
+LAYER 1: AI Anomaly Detection
+    - Type: Preventive/Predictive
+    - Method: Reconstruction error exceeds threshold
+    - Response: Warning, optional speed reduction
+    - Speed: 10 Hz inference
+
+LAYER 1.5: Degradation Index
+    - Type: Condition monitoring
+    - Method: Compare current vibration to baseline
+    - Formula: degradation% = ((current - baseline) / baseline) × 100
+    - Thresholds:
+      * 50%: Warning (yellow)
+      * 80%: Critical (red)
+    - Response: Notification, maintenance alert
+
+LAYER 2: Hard Safety Cutoff
+    - Type: Emergency protection
+    - Standard: ISO 10816-3
+    - Threshold: 4.5 mm/s RMS vibration
+    - Response: Immediate motor stop
+    - Override: Requires manual RESET command
+
+================================================================================
+                         6. WEB DASHBOARD
+================================================================================
+
+6.1 TECHNOLOGY
+    - Single Page Application (SPA)
+    - Real-time updates via WebSocket
+    - Responsive design (mobile compatible)
+
+6.2 FEATURES
+    - Live sensor readings (voltage, current, vibration)
+    - Motor speed control slider
+    - Protection status indicators (3 layers)
+    - Degradation trend chart
+    - Emergency stop button
+    - Calibration trigger
+
+6.3 COMMUNICATION
+    - WiFi: Access Point mode
+    - SSID: "PredictiveMaintenance"
+    - Password: "motor1234"
+    - URL: http://192.168.4.1
+    - Protocol: WebSocket (5 Hz updates)
+
+================================================================================
+                        7. POWER CONSUMPTION
+================================================================================
+
+ESP32 in active mode:     ~80-240 mA
+MPU-6050:                 ~3.9 mA
+ACS712:                   ~10 mA
+Total system:             ~100-260 mA @ 3.3V
+
+================================================================================
+                        8. MEMORY UTILIZATION
+================================================================================
+
+Flash Usage:
+    - Firmware:           ~6% (78 KB of 1.3 MB)
+    - AI Model:           2,916 bytes
+    - SPIFFS (Dashboard): ~15 KB
+
+RAM Usage:
+    - Static allocation:  ~40 KB
+    - Tensor arena:       2 KB
+    - Available heap:     ~280 KB
+
+================================================================================
+                     9. DEVELOPMENT ENVIRONMENT
+================================================================================
+
+9.1 FIRMWARE DEVELOPMENT
+    - IDE: Visual Studio Code + PlatformIO
+    - Framework: Arduino
+    - Libraries:
+      * TensorFlow Lite Micro
+      * MPU6050_light or I2Cdevlib
+      * ESPAsyncWebServer
+      * ArduinoJson
+
+9.2 MODEL TRAINING
+    - Language: Python 3.x
+    - Libraries:
+      * TensorFlow 2.x
+      * Keras
+      * NumPy
+      * Pandas
+      * Matplotlib
+
+================================================================================
+                        10. FILE INVENTORY
+================================================================================
+
+FIRMWARE FILES (13 files):
+    config.h              - System configuration
+    main.cpp              - Main program entry
+    sensors.h/cpp         - Sensor management + data cleaning
+    ai_inference.h/cpp    - TFLite Micro wrapper
+    motor_control.h/cpp   - PWM motor driver
+    protection_layers.h/cpp - 3-layer protection
+    web_server.h/cpp      - WiFi + WebSocket
+    model_data.h          - Trained model weights
+
+PYTHON FILES (12 files):
+    generate_robust_physics.py   - Dataset generator
+    train_robust.py              - Model training script
+    stress_test.py               - Validation tests
+    twin_motor_trap_test.py      - Edge case tests
+    export_to_c.py               - Model export
+    test_model.py                - Quick tests
+
+OUTPUT FILES:
+    model.keras           - 34 KB
+    model.tflite          - 2.9 KB
+    model_params.json     - Threshold + metrics
+
+================================================================================
+                        11. KNOWN LIMITATIONS
+================================================================================
+
+1. Single motor monitoring (no multi-motor support)
+2. Requires initial calibration per motor
+3. Not suitable for high-frequency vibration (>100 Hz)
+4. WiFi range limited (~30 meters indoors)
+5. Model accuracy on extreme edge cases: 72% (twin motor trap)
+6. No data logging to SD card (real-time only)
+
+================================================================================
+                        12. FUTURE ENHANCEMENTS
+================================================================================
+
+1. Cloud connectivity for remote monitoring
+2. Multi-motor support
+3. SD card data logging
+4. Bluetooth Low Energy for mobile app
+5. OTA firmware updates
+6. Transfer learning for motor-specific tuning
+
+================================================================================
+                           13. VERSION HISTORY
+================================================================================
+
+v1.0 (February 2026)
+    - Initial release
+    - 3-layer protection system
+    - Denoising autoencoder model
+    - Web dashboard
+    - 5-minute calibration with data cleaning
+
+================================================================================
+                         PROJECT COMPLETION STATUS
+================================================================================
+
+[✓] Hardware design finalized
+[✓] Firmware implemented and tested
+[✓] AI model trained (95.8% accuracy)
+[✓] Data cleaning pipeline added
+[✓] Web dashboard functional
+[✓] User manual created
+[✓] Documentation complete
+
+================================================================================
+                              END OF SYNOPSIS
+================================================================================

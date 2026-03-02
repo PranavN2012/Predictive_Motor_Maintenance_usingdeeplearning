@@ -1,0 +1,45 @@
+============================================================
+DISTRIBUTION COMPARISON: TRAINING vs INDEPENDENT
+============================================================
+
+--- NORMAL samples ---
+Feature            Train mean  Train std Indep mean  Indep std      GAP
+Voltage(norm)           0.649      0.189      0.457      0.298    0.192
+Vibration(norm)         0.210      0.100      0.073      0.043    0.137
+Current(norm)           0.272      0.126      0.205      0.142    0.067
+
+--- ANOMALY samples ---
+Feature            Train mean  Train std Indep mean  Indep std      GAP
+Voltage(norm)           0.716      0.199      0.687      0.211    0.029
+Vibration(norm)         0.414      0.344      0.215      0.213    0.199
+Current(norm)           0.360      0.266      0.328      0.294    0.032
+
+--- V/I Ratio (Normal) ---
+  Training: mean=2.845 std=1.563
+  Independent: mean=2.284 std=0.535
+
+--- Reconstruction Error on NORMAL samples ---
+  Training normals:     mean=0.002104 std=0.001941
+  Independent normals:  mean=0.005090 std=0.003806
+  Ratio: 2.4x higher on independent data
+  Train normals flagged at low thr: 2740/27500 (10.0%)
+  Indep normals flagged at low thr: 3360/7000 (48.0%)
+
+--- WHERE FALSE POSITIVES COME FROM ---
+  FP normals (flagged wrong): 3360 samples
+  OK normals (correctly passed): 3640 samples
+  FP mean voltage:   0.492 vs OK: 0.425
+  FP mean vibration: 0.075 vs OK: 0.070
+  FP mean current:   0.224 vs OK: 0.188
+
+--- IDLE/LOW-V NORMAL SAMPLES (root cause?) ---
+  Training idle samples (<0.75V): 39
+  Independent idle samples (<0.75V): 1483
+  Idle error: mean=0.009224 (threshold=0.004599)
+  Idle flagged: 1430/1483 (96.4%)
+
+--- DEGRADATION ANOMALIES (hardest to detect) ---
+  Degradation-like anomalies: 588
+  Error: mean=0.004822
+  Detected at low thr: 158/588 (26.9%)
+  Detected at high thr: 58/588 (9.9%)
